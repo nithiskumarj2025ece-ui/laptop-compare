@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LapCompare – Advanced Laptop Comparison</title>
+
+    <!-- 3D ICONS (Remix Icons) -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #222;
+            --primary: #4f46e5;
+            --secondary: #6366f1;
+        }
+        body.dark {
+            --bg: #0d1117;
+            --card: #161b22;
+            --text: #e6edf3;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            transition: 0.3s;
+        }
+
+        /* NAVIGATION BAR */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 40px;
+            background: linear-gradient(120deg, var(--primary), var(--secondary));
+            color: white;
+            align-items: center;
+        }
+        nav .logo {
+            font-size: 26px;
+            font-weight: bold;
+        }
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 25px;
+        }
+        nav ul li {
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+        nav ul li:hover {
+            transform: translateY(-3px);
+        }
+
+        /* DARK MODE TOGGLE */
+        .toggle-btn {
+            cursor: pointer;
+            font-size: 26px;
+        }
+
+        /* MAIN TITLE */
+        h1 {
+            text-align: center;
+            padding: 25px;
+            font-size: 35px;
+        }
+
+        /* COMPARISON BOX */
+        .compare-box {
+            width: 80%;
+            margin: auto;
+            background: var(--card);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            animation: fadeIn 0.6s;
+        }
+
+        select, button {
+            padding: 12px;
+            width: 100%;
+            margin-top: 12px;
+            font-size: 17px;
+            border-radius: 10px;
+            border: 1px solid #aaa;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+        button:hover {
+            background: var(--secondary);
+        }
+
+        /* TABLE */
+        table {
+            width: 100%;
+            margin-top: 25px;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #bbb;
+            padding: 12px;
+            font-size: 17px;
+        }
+        th {
+            background: #eaeaea;
+        }
+        td.highlight {
+            background: #a7f3d0;
+            font-weight: bold;
+        }
+
+        /* WINNER BOX */
+        .winner-box {
+            margin-top: 25px;
+            padding: 18px;
+            font-size: 20px;
+            font-weight: bold;
+            background: #dbeafe;
+            border-left: 5px solid var(--primary);
+            border-radius: 10px;
+            animation: pop 0.4s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(20px);}
+            to   {opacity: 1; transform: translateY(0);}
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVIGATION BAR -->
+<nav>
+    <div class="logo"><i class="ri-macbook-fill"></i> LapCompare</div>
+    <ul>
+        <li>Home</li>
+        <li>Compare</li>
+        <li>About</li>
+        <li>Contact</li>
+    </ul>
+    <div class="toggle-btn" onclick="toggleMode()"><i class="ri-moon-fill"></i></div>
+</nav>
+
+<h1><i class="ri-cpu-line"></i> Advanced Laptop Comparison Tool</h1>
+
+<div class="compare-box">
+    <label>Select Laptop 1:</label>
+    <select id="laptop1"></select>
+
+    <label>Select Laptop 2:</label>
+    <select id="laptop2"></select>
+
+    <button onclick="compareLaptops()"><i class="ri-search-eye-line"></i> Compare Now</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    const laptops = [
+        {
+            name: "Dell XPS 13",
+            cpuScore: 8,
+            gpu: "Intel Iris Xe",
+            ram: 16,
+            storage: 512,
+            battery: 10,
+            display: "13.4” FHD",
+            weight: 1.2,
+            year: 2023,
+            price: 1200
+        },
+        {
+            name: "MacBook Air M2",
+            cpuScore: 9,
+            gpu: "Apple M2 GPU",
+            ram: 8,
+            storage: 256,
+            battery: 15,
+            display: "13.6” Retina",
+            weight: 1.24,
+            year: 2023,
+            price: 999
+        },
+        {
+            name: "HP Pavilion 15",
+            cpuScore: 6,
+            gpu: "NVIDIA MX450",
+            ram: 8,
+            storage: 512,
+            battery: 8,
+            display: "15.6” FHD",
+            weight: 1.7,
+            year: 2022,
+            price: 750
+        },
+        {
+            name: "Lenovo ThinkPad X1",
+            cpuScore: 9,
+            gpu: "Intel Iris Xe",
+            ram: 16,
+            storage: 1000,
+            battery: 12,
+            display: "14” QHD",
+            weight: 1.0,
+            year: 2024,
+            price: 1500
+        }
+    ];
+
+    const drop1 = document.getElementById("laptop1");
+    const drop2 = document.getElementById("laptop2");
+
+    laptops.forEach((lap, i) => {
+        drop1.add(new Option(lap.name, i));
+        drop2.add(new Option(lap.name, i));
+    });
+
+    function compareLaptops() {
+        let val1 = drop1.value;
+        let val2 = drop2.value;
+
+        if (val1 === val2) return alert("Select two different laptops!");
+
+        const lap1 = laptops[val1];
+        const lap2 = laptops[val2];
+
+        const result = document.getElementById("result");
+        result.innerHTML = "";
+
+        const table = document.createElement("table");
+
+        const header = `
+            <tr>
+                <th>Feature</th>
+                <th>${lap1.name}</th>
+                <th>${lap2.name}</th>
+            </tr>
+        `;
+        table.innerHTML = header;
+
+        let features = [
+            ["CPU Score", lap1.cpuScore, lap2.cpuScore],
+            ["GPU", lap1.gpu, lap2.gpu, false],
+            ["RAM (GB)", lap1.ram, lap2.ram],
+            ["Storage (GB)", lap1.storage, lap2.storage],
+            ["Battery Life (hrs)", lap1.battery, lap2.battery],
+            ["Display", lap1.display, lap2.display, false],
+            ["Weight (kg)", lap2.weight, lap1.weight, true], // lighter is better
+            ["Year", lap1.year, lap2.year],
+            ["Price ($)", lap2.price, lap1.price, true] // cheaper is better
+        ];
+
+        features.forEach(f => table.appendChild(createRow(...f)));
+
+        result.appendChild(table);
+
+        let score1 = lap1.cpuScore + lap1.ram + lap1.battery + (lap1.storage / 100) - (lap1.price / 500);
+        let score2 = lap2.cpuScore + lap2.ram + lap2.battery + (lap2.storage / 100) - (lap2.price / 500);
+
+        let winner = score1 > score2 ? lap1.name : lap2.name;
+
+        const winBox = document.createElement("div");
+        winBox.className = "winner-box";
+        winBox.innerHTML = `<i class="ri-trophy-fill"></i> Best Laptop: ${winner}`;
+        result.appendChild(winBox);
+    }
+
+    function createRow(label, a, b, compare = true) {
+        let tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>${label}</td>
+            <td>${a}</td>
+            <td>${b}</td>
+        `;
+
+        if (compare) {
+            if (a > b) tr.children[1].classList.add("highlight");
+            else if (b > a) tr.children[2].classList.add("highlight");
+        }
+
+        return tr;
+    }
+
+    function toggleMode() {
+        document.body.classList.toggle("dark");
+    }
+</script>
+
+</body>
+</html>
